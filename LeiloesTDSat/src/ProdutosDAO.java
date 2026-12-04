@@ -1,42 +1,68 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 
-/**
- *
- * @author Adm
- */
-
-import java.sql.PreparedStatement;
 import java.sql.Connection;
-import javax.swing.JOptionPane;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
 
-
 public class ProdutosDAO {
-    
-    Connection conn;
-    PreparedStatement prep;
-    ResultSet resultset;
-    ArrayList<ProdutosDTO> listagem = new ArrayList<>();
-    
-    public void cadastrarProduto (ProdutosDTO produto){
-        
-        
-        //conn = new conectaDAO().connectDB();
-        
-        
+
+    public boolean cadastrarProduto(ProdutosDTO produto) {
+
+        String sql = "INSERT INTO produtos (nome, valor, status) VALUES (?, ?, ?)";
+
+        try (Connection conn = new conectaDAO().connectDB()) {
+
+            if (conn == null) {
+                return false;
+            }
+
+            try (PreparedStatement prep = conn.prepareStatement(sql)) {
+                prep.setString(1, produto.getNome());
+                prep.setInt(2, produto.getValor());
+                prep.setString(3, produto.getStatus());
+
+                return prep.executeUpdate() > 0;
+            }
+
+        } catch (SQLException erro) {
+            erro.printStackTrace();
+            return false;
+        }
     }
-    
-    public ArrayList<ProdutosDTO> listarProdutos(){
-        
+
+    public ArrayList<ProdutosDTO> listarProdutos() {
+
+        ArrayList<ProdutosDTO> listagem = new ArrayList<>();
+
+        String sql = "SELECT id, nome, valor, status FROM produtos ORDER BY id";
+
+        try (Connection conn = new conectaDAO().connectDB()) {
+
+            if (conn == null) {
+                return listagem;
+            }
+
+            try (PreparedStatement prep = conn.prepareStatement(sql);
+                 ResultSet resultado = prep.executeQuery()) {
+
+                while (resultado.next()) {
+
+                    ProdutosDTO produto = new ProdutosDTO();
+
+                    produto.setId(resultado.getInt("id"));
+                    produto.setNome(resultado.getString("nome"));
+                    produto.setValor(resultado.getInt("valor"));
+                    produto.setStatus(resultado.getString("status"));
+
+                    listagem.add(produto);
+                }
+            }
+
+        } catch (SQLException erro) {
+            erro.printStackTrace();
+        }
+
         return listagem;
     }
-    
-    
-    
-        
 }
-
